@@ -1,0 +1,6 @@
+In Python you can work withList
+In Python you can work with Dictionary
+In Python you can work with Tuple
+In Python you can work with Function
+In Python you can work with Class
+In Python you can work with Now File Handling

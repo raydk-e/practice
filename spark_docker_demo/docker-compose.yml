@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: app_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app_db"]
+      interval: 2s
+      timeout: 5s
+      retries: 5
+
+  spark-master:
+    build: .
+    container_name: demo_spark_master
+    command: spark-class org.apache.spark.deploy.master.Master
+    ports:
+      - "8081:8080"
+      - "7077:7077"
+  spark-worker:
+    build: .
+    container_name: demo_spark_worker
+    depends_on:
+      - spark-master
+    command: spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
+    environment:
+      SPARK_WORKER_CORES: 2
+      SPARK_WORKER_MEMORY: 1g
+
+
+  etl_app:
+    build: .
+    container_name: demo_etl
+    depends_on:
+      db:
+        condition: service_healthy
+      spark-master:
+        condition: service_started
+    volumes:
+      - ./src:/app/src
+    environment:
+      DB_HOST: db
+      DB_NAME: app_db
+      DB_USER: postgres
+      DB_PASS: secret
+
+volumes:
+  pg_data:
+
