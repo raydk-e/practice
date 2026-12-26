@@ -2,4 +2,4 @@
 
 In this folder of  `crashcourse` all the exercises of Python Crash Course have been solved.
 
-The file name has been named as per the exercise number.
+The individual python file name has been named as per the exercise number.
